@@ -20,6 +20,19 @@ const gbp = (p) => '£' + ((p || 0) / 100).toLocaleString('en-GB', { minimumFrac
 const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
 const PANEL = { advanced: 'Advanced', ultimate: 'Ultimate', randox: 'Signature', signature: 'Signature', core: 'Core', insight: 'Insight' }
 
+// Partner checkout links (25 Oct 2026). The main site checkout has no code box, so partner clients book through these
+// Stripe payment links, which accept codes; ?prefilled_promo_code applies the client's code automatically.
+const PARTNER_CHECKOUT = {
+  ultimate:  { clinic: 'https://buy.stripe.com/5kQ8wJ0v34gzbzF3tzbbG1f', home: 'https://buy.stripe.com/14A00d91z9ATbzF3tzbbG1g' },
+  advanced:  { clinic: 'https://buy.stripe.com/3cIdR391z7sLdHN4xDbbG1h', home: 'https://buy.stripe.com/5kQ00db9HdR98ntgglbbG1i' },
+  signature: { clinic: 'https://buy.stripe.com/fZu8wJa5D5kDbzFgglbbG1j' }
+}
+function bookLink(panel, code, where = 'clinic') {
+  const p = PARTNER_CHECKOUT[panel === 'randox' ? 'signature' : panel] || PARTNER_CHECKOUT.ultimate
+  const base = p[where] || p.clinic
+  return code ? base + '?prefilled_promo_code=' + encodeURIComponent(code) : base
+}
+
 // ============================================================
 //  PUBLIC MARKETING SITE — shown when not signed in
 // ============================================================
@@ -603,6 +616,15 @@ function ReferClient({ partner, rates, onDone }) {
       setCopied(true); setTimeout(() => setCopied(false), 2000)
     })
   }
+  const [linkCopied, setLinkCopied] = useState(null)
+  const resPanel = (result && (result.panel || result.panel_type)) || panel
+  const links = result ? [['clinic', 'Clinic appointment', bookLink(resPanel, result.code, 'clinic')]].concat(
+    PARTNER_CHECKOUT[resPanel === 'randox' ? 'signature' : resPanel]?.home ? [['home', 'Home visit', bookLink(resPanel, result.code, 'home')]] : []) : []
+  const copyLink = (url, id) => {
+    navigator.clipboard.writeText(url).then(() => {
+      setLinkCopied(id); setTimeout(() => setLinkCopied(null), 2000)
+    })
+  }
 
   if (result) return (
     <div className="bg-tv-dark rounded-2xl p-6 sm:p-8 mb-6 relative overflow-hidden">
@@ -625,9 +647,23 @@ function ReferClient({ partner, rates, onDone }) {
             <p className="font-heading font-bold text-xl text-tv-teal">{gbp(result.commission_pence)}</p>
           </div>
         </div>
+        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2">Their booking link, discount already applied</p>
+        <div className="space-y-2 mb-4">
+          {links.map(([id, label, url]) => (
+            <div key={id} className="flex items-center gap-3 bg-white/5 rounded-xl p-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-white">{label}</p>
+                <p className="text-[11px] text-gray-500 truncate">{url}</p>
+              </div>
+              <button onClick={() => copyLink(url, id)} className="shrink-0 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-colors">
+                {linkCopied === id ? 'Copied' : 'Copy link'}
+              </button>
+            </div>
+          ))}
+        </div>
         <p className="text-xs text-gray-500 leading-relaxed mb-5">
-          Single use, valid until {fmtDate(result.expires)}. They enter it at checkout on truevitals.co.uk.
-          If they upgrade to a bigger panel, your commission goes up to match.
+          Send them this link rather than the website: the code is applied at checkout automatically, with nothing to type.
+          Single use, valid until {fmtDate(result.expires)}. If they upgrade to a bigger panel, your commission goes up to match.
         </p>
         <button onClick={() => setResult(null)}
           className="px-5 py-2.5 rounded-lg bg-tv-teal text-tv-dark text-sm font-bold hover:bg-tv-teal-dark transition-colors">
@@ -912,6 +948,9 @@ function Scripts({ partner, referrals }) {
   const latest = referrals.find(r => r.status === 'pending' && r.referral_code)
   const CODE = latest ? latest.referral_code : '[YOUR CODE]'
   const NAME = latest ? (latest.customer_first_name || 'there') : '[NAME]'
+  const LINK = latest ? bookLink(latest.panel_type, latest.referral_code) : '[YOUR BOOKING LINK]'
+  const HOME = latest && PARTNER_CHECKOUT[latest.panel_type === 'randox' ? 'signature' : latest.panel_type]?.home
+    ? `\n\nPrefer a nurse at home instead? Use this one: ${bookLink(latest.panel_type, latest.referral_code, 'home')}` : ''
 
   const copy = (text, id) => {
     navigator.clipboard.writeText(text).then(() => {
@@ -924,23 +963,23 @@ function Scripts({ partner, referrals }) {
       { label: 'The straightforward one', body:
 `Hi ${NAME}, I mentioned getting some blood work done. I use TrueVitals — they test up to 230 markers from one blood draw at a clinic near you, and the report actually explains what everything means rather than just giving you numbers.
 
-Have a look: truevitals.co.uk
+I've got you money off. Book through this link and the discount is already applied, nothing to enter: ${LINK}${HOME}
 
-I've got you a code that takes money off — ${CODE} — just enter it at checkout. Happy to go through the results with you when they land.` },
+Happy to go through the results with you when they land.` },
 
       { label: 'When they are stuck', body:
 `Hi ${NAME}, thinking about what we talked about. Before we change anything else, I reckon it's worth seeing what's actually going on underneath — thyroid, iron, inflammation, insulin. None of it shows from the outside.
 
-TrueVitals do a proper panel at a clinic near you: truevitals.co.uk
+TrueVitals do a proper panel at a clinic near you. This link has your discount already applied: ${LINK}${HOME}
 
-Use ${CODE} at checkout for money off. Send me the report when it comes through and we'll work from real numbers.` },
+Send me the report when it comes through and we'll work from real numbers.` },
 
       { label: 'When their GP said fine', body:
 `Hi ${NAME}, on what you said about your GP — a standard NHS panel is usually about fifteen markers. Being told nothing's wrong isn't quite the same as nothing being wrong.
 
-TrueVitals test up to 230: truevitals.co.uk
+TrueVitals test up to 230. This link has money off already applied: ${LINK}${HOME}
 
-Code ${CODE} takes money off. Worth knowing rather than wondering.` }
+Worth knowing rather than wondering.` }
     ],
 
     email: [
@@ -953,12 +992,12 @@ The company I use is TrueVitals. A few things that made me pick them:
 
 • Proper venous blood draw at a clinic, or a nurse at your home. Not a finger-prick kit through the post.
 • Up to 230 biomarkers depending on the panel, processed by UKAS-accredited UK labs.
-• The report explains what each result means and how they relate to each other, in plain English. Every one is reviewed by a medical professional before it goes out.
+• The report explains what each result means and how they relate to each other, in plain English. Every report is clinician-reviewed before it goes out.
 
 Have a look at an example report here: truevitals.co.uk/our-report
 And the panels here: truevitals.co.uk/panels
 
-I've arranged a code for you — ${CODE} — enter it at checkout and it comes off the price.
+I've arranged a discount for you. Book through this link and it's already applied, nothing to enter: ${LINK}${HOME}
 
 Once the results are in, send them over and we'll go through them together.
 
@@ -974,9 +1013,7 @@ Before we go any further I'd suggest getting a proper blood panel done. A lot of
 
 I use TrueVitals. Clinic appointment near you, results in a few days, and a report that explains everything rather than just listing numbers.
 
-truevitals.co.uk/panels
-
-Your code is ${CODE}, which takes money off at checkout.
+Book here, with your discount already applied: ${LINK}${HOME}
 
 Send me the report when it lands and we'll build the next stage around it.
 
@@ -1012,7 +1049,7 @@ Message me for a code — it takes money off.` }
           <h2 className="font-heading font-bold text-gray-900">What to send</h2>
           <p className="text-xs text-gray-400 mt-0.5">
             {latest
-              ? <>Written for you with <span className="font-mono text-gray-600">{CODE}</span> already in. Tap to copy, edit anything you like.</>
+              ? <>Written for {NAME} with their booking link (code <span className="font-mono text-gray-600">{CODE}</span> already applied). Tap to copy, edit anything you like.</>
               : <>Refer a client above and your code drops into these automatically.</>}
           </p>
         </div>
@@ -1115,7 +1152,7 @@ function Guide({ partner, referrals, open, onClose }) {
                 {isAffiliate ? (
                   <>You have a <b>link</b>, not codes. Anyone who clicks it and buys within your attribution window is credited to you. Share it wherever your audience is.</>
                 ) : (
-                  <>The short version: you create a <b>code for one specific person</b>, they use it at checkout, and from that moment they are yours. Every test they ever book pays you again, with no code needed the second time.</>
+                  <>The short version: you create a <b>code for one specific person</b>, they book through the personal link it gives you, and from that moment they are yours. Every test they ever book pays you again, with no code needed the second time.</>
                 )}
               </p>
             </div>
@@ -1128,12 +1165,12 @@ function Guide({ partner, referrals, open, onClose }) {
                 </Step>
 
                 <Step n="2" title="Send it to them">
-                  <p>Copy the code and send it however you normally talk to them. There are pre-written messages further down your dashboard under <b>What to send</b>, already filled in with their name and code.</p>
+                  <p>Copy their booking link and send it however you normally talk to them. There are pre-written messages further down your dashboard under <b>What to send</b>, already filled in with their name and link.</p>
                   <p>Change the wording. They sound better in your voice than in ours.</p>
                 </Step>
 
-                <Step n="3" title="They enter it at checkout">
-                  <p>This is the part that matters. They must type the code in at checkout on truevitals.co.uk, or nothing is tracked and you are not credited.</p>
+                <Step n="3" title="They book through that link">
+                  <p>This is the part that matters. They must book through the link you sent, which applies their code automatically. Booking through the main website does not apply it, so nothing is tracked and you are not credited.</p>
                   <p>If someone books without it, tell us and we will sort it. Do not create a second code for them.</p>
                 </Step>
 
