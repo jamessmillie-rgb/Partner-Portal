@@ -20,11 +20,11 @@ const gbp = (p) => '£' + ((p || 0) / 100).toLocaleString('en-GB', { minimumFrac
 const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
 const PANEL = { advanced: 'Advanced', ultimate: 'Ultimate', randox: 'Signature', signature: 'Signature', core: 'Core', insight: 'Insight' }
 
-// Partner checkout links (25 Oct 2026). The main site checkout has no code box, so partner clients book through these
+// Partner checkout links (2 Nov 2026 prices: Ultimate £399 incl clinic draw, Advanced £319, home £29). The main site checkout has no code box, so partner clients book through these
 // Stripe payment links, which accept codes; ?prefilled_promo_code applies the client's code automatically.
 const PARTNER_CHECKOUT = {
-  ultimate:  { clinic: 'https://buy.stripe.com/5kQ8wJ0v34gzbzF3tzbbG1f', home: 'https://buy.stripe.com/14A00d91z9ATbzF3tzbbG1g' },
-  advanced:  { clinic: 'https://buy.stripe.com/3cIdR391z7sLdHN4xDbbG1h', home: 'https://buy.stripe.com/5kQ00db9HdR98ntgglbbG1i' },
+  ultimate:  { clinic: 'https://buy.stripe.com/5kQ3cpfpXaEX8nt1lrbbG1A', home: 'https://buy.stripe.com/6oU3cp5Pn4gz47d2pvbbG1B' },
+  advanced:  { clinic: 'https://buy.stripe.com/9B67sFcdLeVd1Z51lrbbG1C', home: 'https://buy.stripe.com/dRmcMZb9HeVd8nt3tzbbG1D' },
   signature: { clinic: 'https://buy.stripe.com/fZu8wJa5D5kDbzFgglbbG1j' }
 }
 function bookLink(panel, code, where = 'clinic') {
@@ -168,7 +168,7 @@ function HowToSell() {
 
 function Earn() {
   const [n, setN] = useState(10)
-  const LOW = 80, HIGH = 160   // per client per year, two tests
+  const LOW = 100, HIGH = 200   // per client per year, two tests (Ultimate £50, Signature £100 commission, Nov 2026)
   const gbpWhole = (v) => '£' + v.toLocaleString('en-GB')
 
   return (
