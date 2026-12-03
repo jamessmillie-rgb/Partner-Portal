@@ -6,6 +6,13 @@ const SUPABASE_ANON = import.meta.env.VITE_SUPABASE_ANON_KEY
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON)
 
 const WORKER = 'https://truevitals-stripe-webhook.james-smillie-8c6.workers.dev'
+// 3 Dec 2026: every Worker call carries the partner's own sign-in token; the Worker checks it with Supabase
+// and works out who the partner is from that, never from an id sent by the page.
+const workerHeaders = async () => {
+  const { data } = await supabase.auth.getSession()
+  const token = data && data.session && data.session.access_token
+  return token ? { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token } : { 'Content-Type': 'application/json' }
+}
 const LOGO = 'https://cdn.prod.website-files.com/6825a8869d9afdbdbc4d8881/68500823ebf7f5e6d4b298f9_Copy%20of%20TrueVitals%20Inverse.png'
 const IMG_GYM = 'https://cdn.prod.website-files.com/6825a8869d9afdbdbc4d8881/684748d492723b166ebf1973_gym.jpg'
 const IMG_HERO = 'https://cdn.prod.website-files.com/6825a8869d9afdbdbc4d8881/6a85f89c6bd497fdb00d29da_Gemini_Generated_Image_wdxwy1wdxwy1wdxw.webp'
@@ -592,9 +599,8 @@ function ReferClient({ partner, rates, onDone }) {
     try {
       const res = await fetch(WORKER + '/partner-refer', {
         method: 'POST', mode: 'cors', credentials: 'omit',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await workerHeaders(),
         body: JSON.stringify({
-          auth_user_id: partner.auth_user_id,
           customer_name: name.trim(),
           customer_email: email.trim().toLowerCase(),
           panel: panel
@@ -815,11 +821,11 @@ function Payout({ partner, referrals, payouts, onRefresh }) {
   // Check status when returning from Stripe
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('connect')) {
-      fetch(WORKER + '/partner-connect-status', {
+      workerHeaders().then(h => fetch(WORKER + '/partner-connect-status', {
         method:'POST', mode:'cors', credentials:'omit',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ auth_user_id: partner.auth_user_id })
-      }).then(()=>{ window.history.replaceState({}, '', window.location.pathname); onRefresh() })
+        headers: h,
+        body: '{}'
+      })).then(()=>{ window.history.replaceState({}, '', window.location.pathname); onRefresh() })
     }
   }, [])
 
@@ -830,8 +836,8 @@ function Payout({ partner, referrals, payouts, onRefresh }) {
     try {
       const r = await fetch(WORKER + '/partner-connect', {
         method:'POST', mode:'cors', credentials:'omit',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ auth_user_id: partner.auth_user_id, return_url: window.location.origin })
+        headers: await workerHeaders(),
+        body: JSON.stringify({ return_url: window.location.origin })
       })
       const d = await r.json()
       if (d.error) throw new Error(d.error)
