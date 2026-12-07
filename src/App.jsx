@@ -25,13 +25,13 @@ const IMG_HIKE = 'https://cdn.prod.website-files.com/6825a8869d9afdbdbc4d8881/68
 
 const gbp = (p) => '£' + ((p || 0) / 100).toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
 const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
-const PANEL = { advanced: 'Advanced', ultimate: 'Ultimate', randox: 'Signature', signature: 'Signature', core: 'Core', insight: 'Insight' }
+const PANEL = { advanced: 'Advanced', ultimate: 'Ultimate', randox: 'Signature', signature: 'Signature', apex: 'Apex Longevity', core: 'Core', insight: 'Insight' }
 
-// Partner checkout links (2 Nov 2026 prices: Ultimate £399 incl clinic draw, Advanced £319, home £29). The main site checkout has no code box, so partner clients book through these
+// Partner checkout links (Ultimate £399 incl clinic draw; Advanced £269 TVT4 since 21 Nov 2026, links made 7 Dec 2026; home visit £29). The main site checkout has no code box, so partner clients book through these
 // Stripe payment links, which accept codes; ?prefilled_promo_code applies the client's code automatically.
 const PARTNER_CHECKOUT = {
   ultimate:  { clinic: 'https://buy.stripe.com/5kQ3cpfpXaEX8nt1lrbbG1A', home: 'https://buy.stripe.com/6oU3cp5Pn4gz47d2pvbbG1B' },
-  advanced:  { clinic: 'https://buy.stripe.com/9B67sFcdLeVd1Z51lrbbG1C', home: 'https://buy.stripe.com/dRmcMZb9HeVd8nt3tzbbG1D' },
+  advanced:  { clinic: 'https://buy.stripe.com/cNi00d2Db6oH5bh0hnbbG2k', home: 'https://buy.stripe.com/dRm3cp5Pn6oHbzF2pvbbG2l' },
   signature: { clinic: 'https://buy.stripe.com/fZu8wJa5D5kDbzFgglbbG1j' }
 }
 function bookLink(panel, code, where = 'clinic') {
@@ -95,7 +95,7 @@ function Hero() {
         </a>
 
         <div className="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-px bg-white/10 rounded-2xl overflow-hidden border border-white/10 backdrop-blur">
-          {[['230','Biomarkers'],['103','UK clinics'],['4 days','Typical report'],['∞','Paid for life']].map(([a,b],i)=>(
+          {[['270','Biomarkers'],['103','UK clinics'],['4 days','Typical report'],['∞','Paid for life']].map(([a,b],i)=>(
             <div key={i} className="bg-tv-dark/85 px-6 py-7">
               <div className="font-heading font-black text-3xl text-tv-teal tracking-[-0.04em] leading-none">{a}</div>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mt-2.5">{b}</div>
@@ -175,7 +175,7 @@ function HowToSell() {
 
 function Earn() {
   const [n, setN] = useState(10)
-  const LOW = 100, HIGH = 200   // per client per year, two tests (Ultimate £50, Signature £100 commission, Nov 2026)
+  const LOW = 100, HIGH = 200   // per client per year, two tests (Ultimate £50 to Signature £100 commission; Advanced £25, Apex £150 not in the range)
   const gbpWhole = (v) => '£' + v.toLocaleString('en-GB')
 
   return (
@@ -257,7 +257,7 @@ function Steps() {
     ['Apply','Two minutes. We read every application and come back within a couple of working days.'],
     ['Get your portal','Once approved you get a login here. No password to remember, we email you a link each time.'],
     ['Refer a client','Enter their name and a code is created for that one person. Nothing is shared, nothing leaks, every booking tracked to you.'],
-    ['Watch it land','Their booking appears in your dashboard within minutes. Request a payout once you pass £50.']
+    ['Watch it land','Their booking appears in your dashboard within minutes. Once you pass £50 it is paid to your bank, nothing to request.']
   ]
   return (
     <section className="bg-gray-50 py-20 sm:py-28">
@@ -284,7 +284,7 @@ function Steps() {
 function SeeIt() {
   const links = [
     { t:'An actual report', d:'Every marker explained in plain English and cross-referenced against the rest. This is what lands in your client\u2019s inbox.', a:'View a real report', href:'/our-report', big:true },
-    { t:'Compare the panels', d:'Advanced, Ultimate and Signature side by side, with exactly what each one measures.', a:'See all panels', href:'/panels' },
+    { t:'Compare the panels', d:'Advanced, Ultimate, Signature and Apex Longevity side by side, with exactly what each one measures.', a:'See all panels', href:'/panels' },
     { t:'Find a clinic', d:'103 UK clinics plus at-home visits in 200+ areas. Check there is one near your clients.', a:'Search by postcode', href:'/find-a-clinic' },
     { t:'Why we exist', d:'James was told it was in his head. One comprehensive test found a hormone at twice the upper limit.', a:'Read the story', href:'/about' },
     { t:'How we compare', d:'Honest comparison against Medichecks, Thriva, Randox and the rest. We include where they beat us.', a:'Read the comparison', href:'/uk-blood-test-companies-compared' },
@@ -366,7 +366,7 @@ function Apply({ onSignIn }) {
 function Resources({ signedIn }) {
   const items = [
     { t:'How we compare', d:'Honest comparison against the other UK providers, including where they beat us.', a:'Read it', href:'https://truevitals.co.uk/uk-blood-test-companies-compared', gated:false },
-    { t:'Panel comparison', d:'Advanced, Ultimate and Signature side by side, with what each one measures.', a:'View', href:'https://truevitals.co.uk/panels', gated:false },
+    { t:'Panel comparison', d:'Advanced, Ultimate, Signature and Apex Longevity side by side, with what each one measures.', a:'View', href:'https://truevitals.co.uk/panels', gated:false },
     { t:'Example report', d:'What your client actually receives. Plain English, every marker explained.', a:'View', href:'https://truevitals.co.uk/our-report', gated:false },
     { t:'Client flyer', d:'A5, print-ready. Leave them on a reception desk or hand one over after a session.', a:'Download PDF', href:'/TrueVitals-Partner-Flyer-A5.pdf', gated:true },
     { t:'Social post', d:'For Instagram or LinkedIn. Ends with "message me for a code", so nothing leaks.', a:'Download PNG', href:'/TrueVitals-Partner-Social-Post.png', gated:true },
@@ -407,7 +407,7 @@ function Resources({ signedIn }) {
 function Faq() {
   const qs = [
     ['Does it cost anything to join?','No. There is no fee, no minimum number of referrals, and no contract tying you in. If it does not work for you, stop using your code.'],
-    ['How and when do I get paid?','Commission is credited as soon as an order completes. Once you pass £50 you can request a payout from your dashboard, and we pay by bank transfer within five working days. You are responsible for declaring the income.'],
+    ['How and when do I get paid?','Commission is credited as soon as an order completes. Once your balance reaches £50 it is paid to your bank through Stripe, with nothing to request and no invoice to send. You are responsible for declaring the income.'],
     ['I\'m a clinician. Is a referral fee appropriate?','That is your call and depends on your regulator. GMC-registered doctors must declare financial interests when recommending a service. If you would rather not take a fee, we can set you up as a reciprocal partner: you refer patients to us, we refer customers to you, and no money changes hands.'],
     ['Do you send business back to clinical partners?','Yes. When a customer\'s results need clinical input beyond what a report can give, we point them towards partners in their area with the relevant specialism.'],
     ['What do I actually give my clients?','A code, created for that one person, and a link. Your dashboard has a logo pack, a one-page explainer and a panel comparison.']
@@ -592,6 +592,7 @@ function ReferClient({ partner, rates, onDone }) {
   const [copied, setCopied] = useState(false)
 
   const rate = rates.find(r => r.panel === panel)
+  const apexRate = rates.find(r => r.panel === 'apex' && (r.commission_pence || 0) > 0)
 
   const submit = async () => {
     if (!email.trim() || email.indexOf('@') < 1) { setErr('Enter your client\u2019s email address'); return }
@@ -699,7 +700,7 @@ function ReferClient({ partner, rates, onDone }) {
 
         <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2 mt-5">Which panel are you recommending?</p>
         <div className="grid sm:grid-cols-3 gap-2 mb-5">
-          {rates.map(r => (
+          {rates.filter(r => (r.discount_pence || 0) > 0).map(r => (
             <button key={r.panel} onClick={() => setPanel(r.panel)}
               className={`px-4 py-3 rounded-xl border text-left transition-colors ${panel === r.panel ? 'border-tv-teal bg-tv-teal/10' : 'border-white/10 bg-white/5 hover:border-white/20'}`}>
               <span className={`block text-sm font-bold ${panel === r.panel ? 'text-tv-teal' : 'text-white'}`}>{r.label.replace(' Panel', '')}</span>
@@ -715,11 +716,78 @@ function ReferClient({ partner, rates, onDone }) {
             Not sure which panel? Pick anything &mdash; the rate follows whatever they actually buy.
           </p>
         )}
+        {apexRate && (
+          <p className="text-xs text-gray-500 mb-5 leading-relaxed">
+            Apex Longevity has no client discount, so there is no code for it. If a client you referred goes on to book Apex, you earn <span className="text-tv-teal font-medium">{gbp(apexRate.commission_pence)}</span>.
+          </p>
+        )}
 
         <button onClick={submit} disabled={busy}
           className="px-6 py-3 rounded-xl bg-tv-teal text-tv-dark font-bold text-sm hover:bg-tv-teal-dark transition-colors disabled:opacity-50">
           {busy ? 'Creating\u2026' : 'Create their code'}
         </button>
+      </div>
+    </div>
+  )
+}
+
+// ============================================================
+//  AFFILIATE LINK — affiliates earn through a ?ref= link, not codes
+// ============================================================
+function AffiliateLink({ partner, rates }) {
+  const [copied, setCopied] = useState(null)
+  const slug = partner.ref_slug
+  const days = partner.attribution_window_days || 30
+  if (!slug) return null
+  const base = 'https://www.truevitals.co.uk'
+  const links = [
+    ['home', 'Home page', base + '/?ref=' + slug],
+    ['ultimate', 'Ultimate panel', base + '/ultimate-panel?ref=' + slug],
+    ['panels', 'All panels', base + '/panels?ref=' + slug]
+  ]
+  const order = ['advanced', 'ultimate', 'randox', 'apex']
+  const paid = rates.filter(r => (r.commission_pence || 0) > 0)
+    .sort((a, b) => order.indexOf(a.panel) - order.indexOf(b.panel))
+  const copy = (url, id) => {
+    navigator.clipboard.writeText(url).then(() => { setCopied(id); setTimeout(() => setCopied(null), 2000) })
+  }
+  return (
+    <div className="bg-tv-dark rounded-2xl p-6 sm:p-8 mb-6 relative overflow-hidden">
+      <div className="absolute -top-24 -right-16 w-64 h-64 rounded-full bg-tv-teal/8 blur-3xl pointer-events-none" />
+      <div className="relative">
+        <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-tv-teal mb-2">Your link</p>
+        <p className="text-sm text-gray-400 mb-5 max-w-lg leading-relaxed">
+          Anyone who clicks your link and buys within {days} days is credited to you. Add <span className="font-mono text-gray-300">?ref={slug}</span> to any TrueVitals page and it works the same way.
+        </p>
+        <div className="space-y-2 mb-6">
+          {links.map(([id, label, url]) => (
+            <div key={id} className="flex items-center gap-3 bg-white/5 rounded-xl p-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-white">{label}</p>
+                <p className="text-[11px] text-gray-500 truncate">{url}</p>
+              </div>
+              <button onClick={() => copy(url, id)} className="shrink-0 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-colors">
+                {copied === id ? 'Copied' : 'Copy link'}
+              </button>
+            </div>
+          ))}
+        </div>
+        {paid.length > 0 && (
+          <>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2">What you earn per sale</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+              {paid.map(r => (
+                <div key={r.panel} className="bg-white/5 rounded-xl p-3">
+                  <p className="text-xs font-bold text-white">{PANEL[r.panel] || r.label.replace(' Panel', '')}</p>
+                  <p className="font-heading font-bold text-lg text-tv-teal">{gbp(r.commission_pence)}</p>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        <p className="text-xs text-gray-500 leading-relaxed">
+          Paid on each customer&rsquo;s first purchase with us. Once your balance reaches £50 it is paid to your bank through Stripe.
+        </p>
       </div>
     </div>
   )
@@ -732,12 +800,13 @@ function Stats({ referrals, partner }) {
   const conv = referrals.filter(r => ['confirmed', 'paid'].includes(r.status))
   const owed = referrals.filter(r => r.status === 'confirmed').reduce((s, r) => s + (r.commission_pence || 0), 0)
   const paid = referrals.filter(r => r.status === 'paid').reduce((s, r) => s + (r.commission_pence || 0), 0)
-  const paysCommission = (partner.commission_pence || 0) > 0
+  const paysCommission = partner.commission_pence !== 0   // 0 = reciprocal only; null = paid from the rate card (same rule as the CRM)
 
   const pendingRefs = referrals.filter(r => r.status === 'pending')
+  const isAffiliate = partner.tier === 'affiliate'
   const cards = [
-    { label: 'Waiting to book', value: pendingRefs.length, sub: 'codes issued' },
-    { label: 'Booked', value: conv.length, sub: 'completed orders' },
+    ...(isAffiliate ? [] : [{ label: 'Waiting to book', value: pendingRefs.length, sub: 'codes issued' }]),
+    { label: isAffiliate ? 'Sales' : 'Booked', value: conv.length, sub: isAffiliate ? 'through your link' : 'completed orders' },
     ...(paysCommission ? [
       { label: 'Pending', value: gbp(owed), sub: 'ready to pay out', accent: true },
       { label: 'Paid to date', value: gbp(paid), sub: 'lifetime earnings' }
@@ -763,7 +832,7 @@ function Stats({ referrals, partner }) {
 //  REFERRAL LIST
 // ============================================================
 function Referrals({ referrals, partner }) {
-  const paysCommission = (partner.commission_pence || 0) > 0
+  const paysCommission = partner.commission_pence !== 0   // 0 = reciprocal only; null = paid from the rate card (same rule as the CRM)
   const badge = (s) => ({
     confirmed: 'bg-tv-teal/10 text-tv-teal',
     paid: 'bg-gray-100 text-gray-500',
@@ -775,7 +844,7 @@ function Referrals({ referrals, partner }) {
   if (referrals.length === 0) return (
     <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
       <p className="font-heading font-bold text-gray-900 mb-1">No referrals yet</p>
-      <p className="text-sm text-gray-400 max-w-xs mx-auto leading-relaxed">Refer your first client above and they&rsquo;ll appear here straight away.</p>
+      <p className="text-sm text-gray-400 max-w-xs mx-auto leading-relaxed">{partner.tier === 'affiliate' ? <>Each sale through your link appears here as soon as it is paid.</> : <>Refer your first client above and they&rsquo;ll appear here straight away.</>}</p>
     </div>
   )
 
@@ -783,7 +852,7 @@ function Referrals({ referrals, partner }) {
     <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
       <div className="px-5 sm:px-6 py-5 border-b border-gray-50">
         <h2 className="font-heading font-bold text-gray-900">Your referrals</h2>
-        <p className="text-xs text-gray-400 mt-0.5">Codes you&rsquo;ve issued, and orders as they complete</p>
+        <p className="text-xs text-gray-400 mt-0.5">{partner.tier === 'affiliate' ? 'Sales through your link, as they complete' : <>Codes you&rsquo;ve issued, and orders as they complete</>}</p>
       </div>
       <div className="divide-y divide-gray-50">
         {referrals.map(r => (
@@ -829,7 +898,7 @@ function Payout({ partner, referrals, payouts, onRefresh }) {
     }
   }, [])
 
-  if ((partner.commission_pence || 0) === 0 && !partner.payouts_enabled) return null
+  if (partner.commission_pence === 0 && !partner.payouts_enabled) return null
 
   const connect = async () => {
     setBusy(true); setErr('')
@@ -920,7 +989,7 @@ function Payout({ partner, referrals, payouts, onRefresh }) {
 function Assets({ partner }) {
   const items = [
     { name: 'Example report', desc: 'What your client actually receives', href: 'https://truevitals.co.uk/our-report' },
-    { name: 'Panel comparison', desc: 'Advanced, Ultimate and Signature side by side', href: 'https://truevitals.co.uk/panels' },
+    { name: 'Panel comparison', desc: 'Advanced, Ultimate, Signature and Apex Longevity side by side', href: 'https://truevitals.co.uk/panels' },
     { name: 'How we compare', desc: 'Honest comparison against other UK providers', href: 'https://truevitals.co.uk/uk-blood-test-companies-compared' }
   ]
   return (
@@ -956,7 +1025,7 @@ function Scripts({ partner, referrals }) {
   const NAME = latest ? (latest.customer_first_name || 'there') : '[NAME]'
   const LINK = latest ? bookLink(latest.panel_type, latest.referral_code) : '[YOUR BOOKING LINK]'
   const HOME = latest && PARTNER_CHECKOUT[latest.panel_type === 'randox' ? 'signature' : latest.panel_type]?.home
-    ? `\n\nPrefer a nurse at home instead? Use this one: ${bookLink(latest.panel_type, latest.referral_code, 'home')}` : ''
+    ? `\n\nPrefer a home visit instead? Use this one: ${bookLink(latest.panel_type, latest.referral_code, 'home')}` : ''
 
   const copy = (text, id) => {
     navigator.clipboard.writeText(text).then(() => {
@@ -967,7 +1036,7 @@ function Scripts({ partner, referrals }) {
   const T = {
     message: [
       { label: 'The straightforward one', body:
-`Hi ${NAME}, I mentioned getting some blood work done. I use TrueVitals — they test up to 230 markers from one blood draw at a clinic near you, and the report actually explains what everything means rather than just giving you numbers.
+`Hi ${NAME}, I mentioned getting some blood work done. I use TrueVitals — they test up to 270 biomarkers, with the blood draw at a clinic near you, and the report actually explains what everything means rather than just giving you numbers.
 
 I've got you money off. Book through this link and the discount is already applied, nothing to enter: ${LINK}${HOME}
 
@@ -983,7 +1052,7 @@ Send me the report when it comes through and we'll work from real numbers.` },
       { label: 'When their GP said fine', body:
 `Hi ${NAME}, on what you said about your GP — a standard NHS panel is usually about fifteen markers. Being told nothing's wrong isn't quite the same as nothing being wrong.
 
-TrueVitals test up to 230. This link has money off already applied: ${LINK}${HOME}
+TrueVitals test up to 270. This link has money off already applied: ${LINK}${HOME}
 
 Worth knowing rather than wondering.` }
     ],
@@ -996,8 +1065,8 @@ Following up on what we discussed.
 
 The company I use is TrueVitals. A few things that made me pick them:
 
-• Proper venous blood draw at a clinic, or a nurse at your home. Not a finger-prick kit through the post.
-• Up to 230 biomarkers depending on the panel, processed by UKAS-accredited UK labs.
+• Proper venous blood draw at a clinic, or a phlebotomist at your home. Not a finger-prick kit through the post.
+• Up to 270 biomarkers depending on the panel, processed by UKAS-accredited UK labs.
 • The report explains what each result means and how they relate to each other, in plain English. Every report is clinician-reviewed before it goes out.
 
 Have a look at an example report here: truevitals.co.uk/our-report
@@ -1031,7 +1100,7 @@ ${partner.name || ''}` }
       { label: 'Short post', body:
 `Most people have never had proper blood work done.
 
-Not the fifteen markers your GP runs. Up to 230 — thyroid, iron, hormones, inflammation, metabolic health, the lot. One appointment, one report that actually explains what it all means.
+Not the fifteen markers your GP runs. Up to 270 — thyroid, iron, hormones, inflammation, metabolic health, the lot. One appointment, one report that actually explains what it all means.
 
 I've partnered with TrueVitals so anyone here can get money off. Drop me a message and I'll sort you a code.
 
@@ -1040,7 +1109,7 @@ truevitals.co.uk` },
       { label: 'Story or caption', body:
 `If you're tired all the time, or doing everything right and nothing's shifting, it's worth finding out why rather than guessing.
 
-Blood work tells you. TrueVitals test up to 230 markers from one draw and explain every single one.
+Blood work tells you. TrueVitals test up to 270 biomarkers and explain every single one.
 
 Message me for a code — it takes money off.` }
     ]
@@ -1317,11 +1386,13 @@ export default function App() {
         <p className="text-sm text-gray-400 mt-1">Here's how your referrals are doing</p>
       </div>
       <Guide partner={partner} referrals={referrals} open={guideOpen} onClose={()=>setGuideOpen(false)} />
-      <ReferClient partner={partner} rates={rates} onDone={load} />
+      {partner.tier === 'affiliate'
+        ? <AffiliateLink partner={partner} rates={rates} />
+        : <ReferClient partner={partner} rates={rates} onDone={load} />}
       <Stats referrals={referrals} partner={partner} />
       <Referrals referrals={referrals} partner={partner} />
       <Payout partner={partner} referrals={referrals} payouts={payouts} onRefresh={load} />
-      <Scripts partner={partner} referrals={referrals} />
+      {partner.tier !== 'affiliate' && <Scripts partner={partner} referrals={referrals} />}
       <div className="mt-6">
         <h2 className="font-heading font-bold text-gray-900 mb-1">Resources</h2>
         <p className="text-xs text-gray-400 mb-4">Everything you need to introduce TrueVitals to your clients</p>
